@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ÍNTEGRO Check-in</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif;padding:20px}
+main{max-width:650px;margin:auto}
+header{text-align:center;padding:25px 10px}
+h1{color:#65d6c4;font-size:32px;margin:5px}
+.card{background:#1d293b;padding:20px;border-radius:16px;margin:18px 0}
+input,select,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:9px;font-size:15px}
+input,select{background:#f2f5f8;color:#172033}
+button{background:#65d6c4;color:#10202b;font-weight:bold;cursor:pointer}
+.secondary{background:#34445b;color:white}
+.small{color:#b9c7d8;font-size:13px}
+.hidden{display:none}
+.person{padding:10px;border-bottom:1px solid #405067}
+h2{color:#65d6c4}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>ÍNTEGRO</h1>
+<p>CHECK-IN · Registro de participantes</p>
+</header>
+
+<section class="card" id="registration">
+<h2>Inscripción</h2>
+<form id="registerForm">
+<input id="name" placeholder="Nombre completo" required>
+<input id="identity" placeholder="Número de identidad (opcional)">
+<input id="phone" placeholder="Número telefónico (opcional)">
+<select id="gender" required>
+<option value="">Seleccioná tu género</option>
+<option>Hombre</option>
+<option>Mujer</option>
+</select>
+<input id="age" type="number" min="1" max="120" placeholder="Edad" required>
+<select id="role" required>
+<option value="">Tipo de participante</option>
+<option>Campista</option>
+<option>Líder de equipo</option>
+<option>Pastor(a)</option>
+<option>Staff</option>
+</select>
+<select id="church" required>
+<option value="">Seleccioná tu iglesia</option>
+</select>
+<button type="submit">Enviar inscripción</button>
+</form>
+<p id="message" class="small"></p>
+</section>
+
+<section class="card">
+<h2>Participantes de mi iglesia</h2>
+<p class="small">Solo se muestran los nombres de la iglesia seleccionada.</p>
+<select id="rosterChurch">
+<option value="">Seleccioná tu iglesia</option>
+</select>
+<button id="showRoster" class="secondary">Consultar nombres</button>
+<div id="roster"></div>
+</section>
+
+<section class="card" id="adminLogin">
+<h2>Administración</h2>
+<input id="adminEmail" type="email" placeholder="Correo de administradora">
+<input id="adminPassword" type="password" placeholder="Contraseña">
+<button id="loginButton">Ingresar</button>
+<p id="loginMessage" class="small"></p>
+</section>
+
+<section class="card hidden" id="adminPanel">
+<h2>Panel de administración</h2>
+<button id="logoutButton" class="secondary">Cerrar sesión</button>
+<h3>Agregar iglesia</h3>
+<input id="newChurch" placeholder="Nombre de la iglesia">
+<button id="addChurch">Agregar iglesia</button>
+<h3>Inscripciones</h3>
+<p id="total" class="small"></p>
+<div id="participants"></div>
+</section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+ getAuth, signInAnonymously, signInWithEmailAndPassword,
+ onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+ getFirestore, collection, doc, setDoc, getDocs,
+ query, where, writeBatch, serverTimestamp, addDoc
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyCuNNgYc9ZEp4_600n6mh8w7hI2eniRmw0",
+ authDomain: "integro-checkin.firebaseapp.com",
+ projectId: "integro-checkin",
+ storageBucket: "integro-checkin.firebasestorage.app",
+ messagingSenderId: "341753195388",
+ appId: "1:341753195388:web:794e2038cab1a9c5eb12f9"
+};
+
+const ADMIN_UID = "QrExFOh0dHP8Dndyn0Q5C0s1Olh2";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let isAdmin = false;
+
+const $ = id => document.getElementById(id);
+const ageGroup = age => age <= 15 ? "Grupo 1" : age <= 18 ? "Grupo 2" : "Grupo 3";
+
+async function loadChurches(){
+ try{
+  const snap = await getDocs(collection(db,"churches"));
+  const selects = [$("church"),$("rosterChurch")];
+  selects.forEach(s=>{
+   s.innerHTML = '<option value="">Seleccioná tu iglesia</option>';
+   snap.forEach(d=>{
+    const opt=document.createElement("option");
+    opt.value=d.id;
+    opt.textContent=d.data().name;
+    s.appendChild(opt);
+   });
+  });
+ }catch(e){console.error(e);}
+}
+
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ isAdmin=!!user && user.uid===ADMIN_UID;
+ $("adminPanel").classList.toggle("hidden",!isAdmin);
+ $("adminLogin").classList.toggle("hidden",isAdmin);
+ if(user && !isAdmin) await loadChurches();
+ if(isAdmin){await loadChurches();await loadParticipants();}
+});
+
+signInAnonymously(auth).catch(e=>console.error(e));
+
+$("registerForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!currentUser || isAdmin){
+  $("message").textContent="No se pudo iniciar el registro. Recargá la página.";
+  return;
+ }
+ const name=$("name").value.trim();
+ const age=Number($("age").value);
+ const churchId=$("church").value;
+ if(!name || !churchId || !age || age<1 || age>120){
+  $("message").textContent="Revisá los datos del formulario.";
+  return;
+ }
+ try{
+  const uid=currentUser.uid;
+  const churchName=$("church").selectedOptions[0].textContent;
+  const batch=writeBatch(db);
+  batch.set(doc(db,"memberships",uid),{
+   churchId:churchId
+  });
+  batch.set(doc(db,"participants",uid),{
+   name,
+   identity:$("identity").value.trim(),
+   phone:$("phone").value.trim(),
+   gender:$("gender").value,
+   age,
+   ageGroup:ageGroup(age),
+   role:$("role").value,
+   churchId,
+   churchName,
+   createdAt:serverTimestamp()
+  });
+  batch.set(doc(db,"publicNames",uid),{
+   name,
+   churchId
+  });
+  await batch.commit();
+  $("message").textContent="¡Inscripción enviada correctamente!";
+  $("registerForm").reset();
+ }catch(error){
+  console.error(error);
+  $("message").textContent="No se pudo completar. Revisaremos la configuración de seguridad.";
+ }
+});
+
+$("showRoster").addEventListener("click",async()=>{
+ const churchId=$("rosterChurch").value;
+ $("roster").innerHTML="";
+ if(!churchId){$("roster").textContent="Seleccioná una iglesia.";return;}
+ try{
+  const q=query(collection(db,"publicNames"),where("churchId","==",churchId));
+  const snap=await getDocs(q);
+  if(snap.empty){$("roster").textContent="Todavía no hay participantes.";return;}
+  snap.forEach(d=>{
+   const p=document.createElement("div");
+   p.className="person";
+   p.textContent=d.data().name;
+   $("roster").appendChild(p);
+  });
+ }catch(e){
+  $("roster").textContent="No se pudo cargar la lista. Revisaremos los permisos.";
+ }
+});
+
+$("loginButton").addEventListener("click",async()=>{
+ try{
+  await signInWithEmailAndPassword(auth,$("adminEmail").value,$("adminPassword").value);
+  $("loginMessage").textContent="Sesión iniciada.";
+ }catch(e){$("loginMessage").textContent="Correo o contraseña incorrectos.";}
+});
+
+$("logoutButton").addEventListener("click",async()=>{
+ await signOut(auth);
+ await signInAnonymously(auth);
+});
+
+$("addChurch").addEventListener("click",async()=>{
+ if(!isAdmin)return;
+ const name=$("newChurch").value.trim();
+ if(!name)return;
+ try{
+  await addDoc(collection(db,"churches"),{name});
+  $("newChurch").value="";
+  await loadChurches();
+  alert("Iglesia agregada.");
+ }catch(e){alert("No se pudo agregar. Revisaremos los permisos.");}
+});
+
+async function loadParticipants(){
+ if(!isAdmin)return;
+ try{
+  const snap=await getDocs(collection(db,"participants"));
+  $("total").textContent="Total de inscritos: "+snap.size;
+  $("participants").innerHTML="";
+  snap.forEach(d=>{
+   const p=d.data();
+   const item=document.createElement("div");
+   item.className="person";
+   item.textContent=`${p.name} · ${p.churchName} · ${p.age} años · ${p.gender} · ${p.role}`;
+   $("participants").appendChild(item);
+  });
+ }catch(e){$("total").textContent="No se pudieron cargar los registros.";}
+}
+</script>
+</body>
+</html>
