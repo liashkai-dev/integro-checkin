@@ -6,19 +6,19 @@
 <title>ÍNTEGRO Check-in</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif;padding:20px}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif;padding:18px}
 main{max-width:650px;margin:auto}
 header{text-align:center;padding:25px 10px}
-h1{color:#65d6c4;font-size:32px;margin:5px}
+h1{color:#65d6c4;font-size:34px}
 .card{background:#1d293b;padding:20px;border-radius:16px;margin:18px 0}
+h2{color:#65d6c4}
 input,select,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:9px;font-size:15px}
 input,select{background:#f2f5f8;color:#172033}
-button{background:#65d6c4;color:#10202b;font-weight:bold;cursor:pointer}
+button{background:#65d6c4;color:#10202b;font-weight:bold}
 .secondary{background:#34445b;color:white}
 .small{color:#b9c7d8;font-size:13px}
-.hidden{display:none}
 .person{padding:10px;border-bottom:1px solid #405067}
-h2{color:#65d6c4}
+.hidden{display:none}
 </style>
 </head>
 <body>
@@ -28,14 +28,14 @@ h2{color:#65d6c4}
 <p>CHECK-IN · Registro de participantes</p>
 </header>
 
-<section class="card" id="registration">
+<section class="card">
 <h2>Inscripción</h2>
 <form id="registerForm">
 <input id="name" placeholder="Nombre completo" required>
 <input id="identity" placeholder="Número de identidad (opcional)">
 <input id="phone" placeholder="Número telefónico (opcional)">
 <select id="gender" required>
-<option value="">Seleccioná tu género</option>
+<option value="">Género</option>
 <option>Hombre</option>
 <option>Mujer</option>
 </select>
@@ -50,18 +50,18 @@ h2{color:#65d6c4}
 <select id="church" required>
 <option value="">Seleccioná tu iglesia</option>
 </select>
-<button type="submit">Enviar inscripción</button>
+<button type="submit">Registrar participante</button>
 </form>
 <p id="message" class="small"></p>
 </section>
 
 <section class="card">
-<h2>Participantes de mi iglesia</h2>
-<p class="small">Solo se muestran los nombres de la iglesia seleccionada.</p>
+<h2>Participantes por iglesia</h2>
+<p class="small">Seleccioná una iglesia para consultar los nombres inscritos.</p>
 <select id="rosterChurch">
-<option value="">Seleccioná tu iglesia</option>
+<option value="">Seleccioná una iglesia</option>
 </select>
-<button id="showRoster" class="secondary">Consultar nombres</button>
+<button id="showRoster" class="secondary">Ver participantes</button>
 <div id="roster"></div>
 </section>
 
@@ -78,22 +78,22 @@ h2{color:#65d6c4}
 <button id="logoutButton" class="secondary">Cerrar sesión</button>
 <h3>Agregar iglesia</h3>
 <input id="newChurch" placeholder="Nombre de la iglesia">
-<button id="addChurch">Agregar iglesia</button>
-<h3>Inscripciones</h3>
+<button id="addChurch">Agregar</button>
+<h3>Participantes inscritos</h3>
 <p id="total" class="small"></p>
 <div id="participants"></div>
 </section>
 </main>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {
- getAuth, signInAnonymously, signInWithEmailAndPassword,
- onAuthStateChanged, signOut
+ getAuth,signInAnonymously,signInWithEmailAndPassword,
+ onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
- getFirestore, collection, doc, setDoc, getDocs,
- query, where, writeBatch, serverTimestamp, addDoc
+ getFirestore,collection,doc,setDoc,getDocs,
+ query,where,writeBatch,serverTimestamp,addDoc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -105,105 +105,120 @@ const firebaseConfig = {
  appId: "1:341753195388:web:794e2038cab1a9c5eb12f9"
 };
 
-const ADMIN_UID = "QrExFOh0dHP8Dndyn0Q5C0s1Olh2";
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const ADMIN_UID="QrExFOh0dHP8Dndyn0Q5C0s1Olh2";
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
 
-let currentUser = null;
-let isAdmin = false;
+let currentUser=null;
+let isAdmin=false;
 
-const $ = id => document.getElementById(id);
-const ageGroup = age => age <= 15 ? "Grupo 1" : age <= 18 ? "Grupo 2" : "Grupo 3";
+function groupAge(age){
+ if(age<=15)return "Grupo 1";
+ if(age<=18)return "Grupo 2";
+ return "Grupo 3";
+}
 
 async function loadChurches(){
- try{
-  const snap = await getDocs(collection(db,"churches"));
-  const selects = [$("church"),$("rosterChurch")];
-  selects.forEach(s=>{
-   s.innerHTML = '<option value="">Seleccioná tu iglesia</option>';
-   snap.forEach(d=>{
-    const opt=document.createElement("option");
-    opt.value=d.id;
-    opt.textContent=d.data().name;
-    s.appendChild(opt);
-   });
+ const snap=await getDocs(collection(db,"churches"));
+ for(const id of ["church","rosterChurch"]){
+  const select=$(id);
+  select.innerHTML='<option value="">Seleccioná una iglesia</option>';
+  snap.forEach(d=>{
+   const option=document.createElement("option");
+   option.value=d.id;
+   option.textContent=d.data().name;
+   select.appendChild(option);
   });
- }catch(e){console.error(e);}
+ }
 }
 
 onAuthStateChanged(auth,async user=>{
  currentUser=user;
- isAdmin=!!user && user.uid===ADMIN_UID;
+ if(!user){
+  signInAnonymously(auth).catch(console.error);
+  return;
+ }
+ isAdmin=user.uid===ADMIN_UID;
  $("adminPanel").classList.toggle("hidden",!isAdmin);
  $("adminLogin").classList.toggle("hidden",isAdmin);
- if(user && !isAdmin) await loadChurches();
- if(isAdmin){await loadChurches();await loadParticipants();}
+ try{
+  await loadChurches();
+  if(isAdmin)await loadParticipants();
+ }catch(e){
+  console.error(e);
+ }
 });
-
-signInAnonymously(auth).catch(e=>console.error(e));
 
 $("registerForm").addEventListener("submit",async e=>{
  e.preventDefault();
- if(!currentUser || isAdmin){
-  $("message").textContent="No se pudo iniciar el registro. Recargá la página.";
-  return;
- }
+ if(!currentUser||isAdmin)return;
+
  const name=$("name").value.trim();
  const age=Number($("age").value);
  const churchId=$("church").value;
- if(!name || !churchId || !age || age<1 || age>120){
-  $("message").textContent="Revisá los datos del formulario.";
+ const gender=$("gender").value;
+ const role=$("role").value;
+
+ if(!name||!churchId||!gender||!role||age<1||age>120){
+  $("message").textContent="Revisá los datos.";
   return;
  }
+
  try{
-  const uid=currentUser.uid;
   const churchName=$("church").selectedOptions[0].textContent;
+  const participantRef=doc(collection(db,"participants"));
+  const publicRef=doc(db,"publicNames",participantRef.id);
   const batch=writeBatch(db);
-  batch.set(doc(db,"memberships",uid),{
-   churchId:churchId
-  });
-  batch.set(doc(db,"participants",uid),{
+
+  batch.set(participantRef,{
    name,
    identity:$("identity").value.trim(),
    phone:$("phone").value.trim(),
-   gender:$("gender").value,
    age,
-   ageGroup:ageGroup(age),
-   role:$("role").value,
+   ageGroup:groupAge(age),
+   gender,
+   role,
    churchId,
    churchName,
    createdAt:serverTimestamp()
   });
-  batch.set(doc(db,"publicNames",uid),{
+
+  batch.set(publicRef,{
    name,
    churchId
   });
+
   await batch.commit();
-  $("message").textContent="¡Inscripción enviada correctamente!";
+  $("message").textContent="¡Inscripción realizada correctamente!";
   $("registerForm").reset();
  }catch(error){
   console.error(error);
-  $("message").textContent="No se pudo completar. Revisaremos la configuración de seguridad.";
+  $("message").textContent="No se pudo registrar. Revisaremos los permisos.";
  }
 });
 
 $("showRoster").addEventListener("click",async()=>{
  const churchId=$("rosterChurch").value;
  $("roster").innerHTML="";
- if(!churchId){$("roster").textContent="Seleccioná una iglesia.";return;}
+ if(!churchId)return;
+
  try{
   const q=query(collection(db,"publicNames"),where("churchId","==",churchId));
   const snap=await getDocs(q);
-  if(snap.empty){$("roster").textContent="Todavía no hay participantes.";return;}
+  if(snap.empty){
+   $("roster").textContent="Todavía no hay participantes.";
+   return;
+  }
   snap.forEach(d=>{
-   const p=document.createElement("div");
-   p.className="person";
-   p.textContent=d.data().name;
-   $("roster").appendChild(p);
+   const item=document.createElement("div");
+   item.className="person";
+   item.textContent=d.data().name;
+   $("roster").appendChild(item);
   });
- }catch(e){
-  $("roster").textContent="No se pudo cargar la lista. Revisaremos los permisos.";
+ }catch(error){
+  $("roster").textContent="No se pudo cargar la lista.";
  }
 });
 
@@ -211,12 +226,13 @@ $("loginButton").addEventListener("click",async()=>{
  try{
   await signInWithEmailAndPassword(auth,$("adminEmail").value,$("adminPassword").value);
   $("loginMessage").textContent="Sesión iniciada.";
- }catch(e){$("loginMessage").textContent="Correo o contraseña incorrectos.";}
+ }catch(error){
+  $("loginMessage").textContent="No se pudo iniciar sesión.";
+ }
 });
 
 $("logoutButton").addEventListener("click",async()=>{
  await signOut(auth);
- await signInAnonymously(auth);
 });
 
 $("addChurch").addEventListener("click",async()=>{
@@ -227,24 +243,23 @@ $("addChurch").addEventListener("click",async()=>{
   await addDoc(collection(db,"churches"),{name});
   $("newChurch").value="";
   await loadChurches();
-  alert("Iglesia agregada.");
- }catch(e){alert("No se pudo agregar. Revisaremos los permisos.");}
+ }catch(error){
+  alert("No se pudo agregar la iglesia.");
+ }
 });
 
 async function loadParticipants(){
  if(!isAdmin)return;
- try{
-  const snap=await getDocs(collection(db,"participants"));
-  $("total").textContent="Total de inscritos: "+snap.size;
-  $("participants").innerHTML="";
-  snap.forEach(d=>{
-   const p=d.data();
-   const item=document.createElement("div");
-   item.className="person";
-   item.textContent=`${p.name} · ${p.churchName} · ${p.age} años · ${p.gender} · ${p.role}`;
-   $("participants").appendChild(item);
-  });
- }catch(e){$("total").textContent="No se pudieron cargar los registros.";}
+ const snap=await getDocs(collection(db,"participants"));
+ $("total").textContent="Total de participantes: "+snap.size;
+ $("participants").innerHTML="";
+ snap.forEach(d=>{
+  const p=d.data();
+  const item=document.createElement("div");
+  item.className="person";
+  item.textContent=p.name+" · "+p.churchName+" · "+p.age+" años · "+p.gender+" · "+p.role;
+  $("participants").appendChild(item);
+ });
 }
 </script>
 </body>
