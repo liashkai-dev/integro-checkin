@@ -1,0 +1,174 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function admin() {
+      return signedIn()
+        && request.auth.uid == "QrExFOh0dHP8Dndyn0Q5C0s1Olh2";
+    }
+
+    function anonymousUser() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    // Medianoche del 22-01-2027 en Honduras = 06:00 UTC.
+    function teamDateReached() {
+      return request.time >= timestamp.value(1800597600000);
+    }
+
+    function teamsActivated() {
+      return exists(/databases/$(database)/documents/settings/camp)
+        && get(/databases/$(database)/documents/settings/camp).data.activated == true;
+    }
+
+    function teamChangesAllowed() {
+      return admin() && teamDateReached() && teamsActivated();
+    }
+
+    function validPublicParticipant(participantId) {
+      let p = request.resource.data;
+      let churchPath = /databases/$(database)/documents/churches/$(p.churchId);
+      let counterPath = /databases/$(database)/documents/counters/registration;
+      let counter = getAfter(counterPath).data;
+
+      return anonymousUser()
+        && p.keys().hasAll([
+          'name','identity','phone','age','ageGroup','gender','role',
+          'churchId','churchName','registrationNumber','attendance',
+          'archived','createdAt'
+        ])
+        && p.keys().hasOnly([
+          'name','identity','phone','age','ageGroup','gender','role',
+          'churchId','churchName','registrationNumber','attendance',
+          'archived','createdAt'
+        ])
+        && p.name is string
+        && p.name.size() >= 2
+        && p.name.size() <= 100
+        && p.identity is string
+        && p.identity.size() <= 40
+        && p.phone is string
+        && p.phone.size() <= 30
+        && p.age is int
+        && p.age >= 1
+        && p.age <= 120
+        && (
+          (p.age <= 15 && p.ageGroup == 'Grupo 1')
+          || (p.age > 15 && p.age <= 18 && p.ageGroup == 'Grupo 2')
+          || (p.age > 18 && p.ageGroup == 'Grupo 3')
+        )
+        && p.gender in ['Hombre','Mujer']
+        && p.role in ['Campista','Líder de equipo','Pastor(a)','Staff']
+        && p.churchId is string
+        && exists(churchPath)
+        && get(churchPath).data.archived == false
+        && p.churchName == get(churchPath).data.name
+        && p.registrationNumber is int
+        && p.registrationNumber >= 1
+        && p.attendance == 'Pendiente de llegada'
+        && p.archived == false
+        && p.createdAt == request.time
+        && counter.lastNumber == p.registrationNumber
+        && counter.lastParticipantId == participantId;
+    }
+
+    match /churches/{churchId} {
+      // El catálogo público contiene únicamente datos de iglesias.
+      allow read: if resource.data.keys().hasAll(['name','archived','createdAt'])
+        && resource.data.keys().hasOnly(['name','archived','createdAt']);
+
+      allow create: if admin()
+        && request.resource.data.keys().hasAll(['name','archived','createdAt'])
+        && request.resource.data.keys().hasOnly(['name','archived','createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.archived is bool;
+
+      allow update: if admin()
+        && request.resource.data.keys().hasAll(['name','archived','createdAt'])
+        && request.resource.data.keys().hasOnly(['name','archived','createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.archived is bool;
+
+      allow delete: if admin();
+    }
+
+    match /participants/{participantId} {
+      // Ningún visitante público puede leer fichas de participantes.
+      allow read: if admin();
+
+      allow create: if (
+        admin()
+        && (
+          !request.resource.data.keys().hasAny(['teamId','teamName','teamColor'])
+          || teamChangesAllowed()
+        )
+      ) || validPublicParticipant(participantId);
+
+      allow update: if admin()
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['teamId','teamName','teamColor'])
+          || teamChangesAllowed()
+        );
+
+      allow delete: if admin();
+    }
+
+    match /counters/{counterId} {
+      allow get: if admin()
+        || (anonymousUser() && counterId == 'registration');
+
+      allow list: if admin();
+
+      allow create: if admin()
+        || (
+          anonymousUser()
+          && counterId == 'registration'
+          && request.resource.data.keys().hasOnly(['lastNumber','lastParticipantId'])
+          && request.resource.data.lastNumber == 1
+          && request.resource.data.lastParticipantId is string
+          && getAfter(
+            /databases/$(database)/documents/participants/$(request.resource.data.lastParticipantId)
+          ).data.registrationNumber == 1
+        );
+
+      allow update: if admin()
+        || (
+          anonymousUser()
+          && counterId == 'registration'
+          && request.resource.data.keys().hasOnly(['lastNumber','lastParticipantId'])
+          && request.resource.data.lastNumber == resource.data.lastNumber + 1
+          && request.resource.data.lastParticipantId is string
+          && getAfter(
+            /databases/$(database)/documents/participants/$(request.resource.data.lastParticipantId)
+          ).data.registrationNumber == request.resource.data.lastNumber
+        );
+
+      allow delete: if admin();
+    }
+
+    match /teams/{teamId} {
+      allow read: if admin();
+      allow create, update, delete: if teamChangesAllowed();
+    }
+
+    match /settings/{settingId} {
+      allow read: if admin();
+      allow create, update, delete: if admin() && teamDateReached();
+    }
+
+    // Todo lo que no esté permitido arriba queda bloqueado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
