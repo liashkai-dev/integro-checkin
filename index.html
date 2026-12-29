@@ -1,266 +1,117 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ÍNTEGRO Check-in</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif;padding:18px}
-main{max-width:650px;margin:auto}
-header{text-align:center;padding:25px 10px}
-h1{color:#65d6c4;font-size:34px}
-.card{background:#1d293b;padding:20px;border-radius:16px;margin:18px 0}
-h2{color:#65d6c4}
-input,select,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:9px;font-size:15px}
-input,select{background:#f2f5f8;color:#172033}
-button{background:#65d6c4;color:#10202b;font-weight:bold}
-.secondary{background:#34445b;color:white}
-.small{color:#b9c7d8;font-size:13px}
-.person{padding:10px;border-bottom:1px solid #405067}
-.hidden{display:none}
+:root{--bg:#101827;--panel:#1d293b;--panel2:#26364c;--mint:#65d6c4;--ink:#f4f7fb;--muted:#b9c7d8;--line:#405067;--danger:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}button,input,select{font:inherit}button{border:0;border-radius:10px;padding:12px 15px;background:var(--mint);color:#10202b;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{background:#34445b;color:white}.danger{background:#8d3944;color:white}.tiny{padding:7px 10px;font-size:13px}.wrap{max-width:1180px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 4px}.brand h1{margin:0;color:var(--mint);letter-spacing:2px}.brand p,.muted,.hint{color:var(--muted)}.brand p{margin:5px 0}.card{background:var(--panel);padding:18px;border-radius:16px;margin:14px 0}.card h2,.card h3{color:var(--mint);margin-top:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}input,select{width:100%;padding:12px;border:1px solid #52647d;border-radius:9px;background:#f2f5f8;color:#172033}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.admin-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}.sidebar{position:sticky;top:12px;background:var(--panel);padding:14px;border-radius:16px;min-height:calc(100vh - 24px)}.sidebar-brand{color:var(--mint);font-weight:800;letter-spacing:2px;padding:8px 10px 16px}.nav{display:flex;flex-direction:column;gap:7px;padding:0}.nav button{text-align:left;background:transparent;color:var(--ink);white-space:normal}.nav button.active,.nav button:hover{background:var(--panel2);outline:1px solid var(--mint)}.main-content{min-width:0}.menu-toggle{display:none}.nav-group-label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:12px 10px 4px}.hidden{display:none!important}.person{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}.person:last-child{border:0}.pill{display:inline-block;padding:4px 8px;border-radius:30px;background:var(--panel2);font-size:12px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:var(--panel2);padding:14px;border-radius:12px}.stat strong{display:block;font-size:24px;color:var(--mint)}.notice{color:var(--muted);font-size:13px;line-height:1.5}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{flex:0 0 auto}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--mint)}.empty{color:var(--muted);padding:16px 0}.sectionTitle{display:flex;justify-content:space-between;align-items:center;gap:10px}.colorDot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:6px}.toast{padding:10px;border-radius:9px;background:#25463f;color:#d8fff6;margin:10px 0}.error{background:#512d36;color:#ffe1e1}
+@media(max-width:760px){.wrap{padding:10px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.top{align-items:flex-start}.person{align-items:flex-start;flex-direction:column}.row>*{min-width:100%}.actions button{flex:1}.admin-layout{display:block}.menu-toggle{display:inline-flex;margin:0 0 10px}.sidebar{display:none;position:static;min-height:0;margin-bottom:12px}.sidebar.open{display:block}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.main-content{width:100%}}
+@media print{body{background:white;color:#111}.actions{display:none!important}.admin-layout{display:block}.sidebar{display:none!important}.tab.hidden{display:none!important}.wrap{max-width:none;padding:0}.noPrint,header,.nav{display:none!important}.card{background:white;color:#111;padding:0}.card h2{color:#111}.pill{color:#111;background:#eee}.person{border-color:#bbb}}
 </style>
 </head>
-<body>
-<main>
-<header>
-<h1>ÍNTEGRO</h1>
-<p>CHECK-IN · Registro de participantes</p>
-</header>
+<body><div class="wrap">
+<header class="top"><div class="brand"><h1>ÍNTEGRO</h1><p>CHECK-IN · Registro y organización del campamento</p></div><span class="pill" id="connection">Conectando…</span></header>
 
-<section class="card">
-<h2>Inscripción</h2>
-<form id="registerForm">
-<input id="name" placeholder="Nombre completo" required>
-<input id="identity" placeholder="Número de identidad (opcional)">
-<input id="phone" placeholder="Número telefónico (opcional)">
-<select id="gender" required>
-<option value="">Género</option>
-<option>Hombre</option>
-<option>Mujer</option>
-</select>
-<input id="age" type="number" min="1" max="120" placeholder="Edad" required>
-<select id="role" required>
-<option value="">Tipo de participante</option>
-<option>Campista</option>
-<option>Líder de equipo</option>
-<option>Pastor(a)</option>
-<option>Staff</option>
-</select>
-<select id="church" required>
-<option value="">Seleccioná tu iglesia</option>
-</select>
-<button type="submit">Registrar participante</button>
-</form>
-<p id="message" class="small"></p>
+<section id="publicArea">
+<div class="card"><h2>Inscripción</h2><form id="registerForm" class="grid">
+<label class="field full">Nombre completo *<input id="name" maxlength="100" required></label>
+<label class="field">Identidad (opcional)<input id="identity" maxlength="40"></label><label class="field">Teléfono (opcional)<input id="phone" maxlength="30"></label>
+<label class="field">Género *<select id="gender" required><option value="">Seleccioná</option><option>Hombre</option><option>Mujer</option></select></label>
+<label class="field">Edad *<input id="age" type="number" min="1" max="120" required></label>
+<label class="field">Tipo de participante *<select id="role" required><option value="">Seleccioná</option><option>Campista</option><option>Líder de equipo</option><option>Pastor(a)</option><option>Staff</option></select></label>
+<label class="field">Iglesia *<select id="church" required><option value="">Cargando iglesias…</option></select></label>
+<div class="field full"><button id="registerBtn">Registrar participante</button><p id="message" class="notice" aria-live="polite"></p></div></form></div>
+<div class="card" id="adminLogin"><h2>Administración</h2><div class="grid"><label class="field">Correo<input id="adminEmail" type="email" autocomplete="username"></label><label class="field">Contraseña<input id="adminPassword" type="password" autocomplete="current-password"></label></div><button id="loginButton">Ingresar</button><p id="loginMessage" class="notice"></p></div>
 </section>
 
-<section class="card">
-<h2>Participantes por iglesia</h2>
-<p class="small">Seleccioná una iglesia para consultar los nombres inscritos.</p>
-<select id="rosterChurch">
-<option value="">Seleccioná una iglesia</option>
-</select>
-<button id="showRoster" class="secondary">Ver participantes</button>
-<div id="roster"></div>
-</section>
+<section id="adminPanel" class="hidden">
+<div class="card sectionTitle"><div><h2>Panel de administración</h2><p class="notice">Sesión de administradora</p></div><button id="logoutButton" class="secondary">Cerrar sesión</button></div>
+<button id="menuToggle" class="secondary menu-toggle noPrint" aria-expanded="false">☰ Menú</button>
+<div class="admin-layout">
+<aside class="sidebar noPrint" id="sidebar"><div class="sidebar-brand">ÍNTEGRO <span class="pill">ADMIN</span></div><nav class="nav" id="nav">
+<div class="nav-group-label">Panel</div><button data-tab="home" class="active">⌂ Inicio</button><button data-tab="participants">♙ Participantes / Prechequeo</button><button data-tab="churches">▤ Iglesias</button><button data-tab="arrival">✓ Llegadas</button>
+<div class="nav-group-label">Campamento</div><button data-tab="organization">⚙ Organización del campamento</button><button data-tab="teams">● Equipos</button><button data-tab="payments">＄ Pagos</button><button data-tab="lists">▤ Listas y PDF</button><div class="nav-group-label">Sistema</div><button data-tab="settings">⚙ Configuración</button>
+</nav></aside><main class="main-content">
+<div id="tab-home" class="tab">
+<div class="stats"><div class="stat"><strong id="statTotal">0</strong>Inscritos</div><div class="stat"><strong id="statPresent">0</strong>Presentes</div><div class="stat"><strong id="statMissing">0</strong>Pendientes</div><div class="stat"><strong id="statTeams">0</strong>Equipos</div></div>
+<div class="card"><h3>Resumen</h3><p id="homeSummary" class="notice">Los datos se actualizarán automáticamente.</p></div></div>
 
-<section class="card" id="adminLogin">
-<h2>Administración</h2>
-<input id="adminEmail" type="email" placeholder="Correo de administradora">
-<input id="adminPassword" type="password" placeholder="Contraseña">
-<button id="loginButton">Ingresar</button>
-<p id="loginMessage" class="small"></p>
-</section>
+<div id="tab-participants" class="tab hidden"><div class="card"><div class="sectionTitle"><h3>Participantes / Prechequeo</h3><button id="printParticipants" class="secondary tiny noPrint">Imprimir / PDF</button></div>
+<div class="grid"><label class="field">Buscar nombre<input id="searchParticipant" placeholder="Escribí un nombre"></label><label class="field">Iglesia<select id="filterChurch"><option value="">Todas</option></select></label><label class="field">Grupo de edad<select id="filterAge"><option value="">Todos</option><option>Grupo 1</option><option>Grupo 2</option><option>Grupo 3</option></select></label><label class="field">Género<select id="filterGender"><option value="">Todos</option><option>Hombre</option><option>Mujer</option></select></label><label class="field">Tipo<select id="filterRole"><option value="">Todos</option><option>Campista</option><option>Líder de equipo</option><option>Pastor(a)</option><option>Staff</option></select></label><label class="field">Método de pago<select id="filterPayment"><option value="">Todos</option><option>Transferencia</option><option>Depósito</option><option>Efectivo</option><option value="__unset">Sin especificar</option></select></label></div><div id="participantList"></div><h3>Participantes archivados</h3><div id="archivedParticipantList"></div></div></div>
 
-<section class="card hidden" id="adminPanel">
-<h2>Panel de administración</h2>
-<button id="logoutButton" class="secondary">Cerrar sesión</button>
-<h3>Agregar iglesia</h3>
-<input id="newChurch" placeholder="Nombre de la iglesia">
-<button id="addChurch">Agregar</button>
-<h3>Participantes inscritos</h3>
-<p id="total" class="small"></p>
-<div id="participants"></div>
+<div id="tab-churches" class="tab hidden"><div class="card"><h3>Iglesias</h3><div class="row"><input id="newChurch" placeholder="Nombre de iglesia"><button id="addChurch">Agregar iglesia</button></div><div id="churchList"></div><h3>Iglesias archivadas</h3><div id="archivedChurchList"></div></div></div>
+
+<div id="tab-arrival" class="tab hidden"><div class="card"><h3>Registrar llegada</h3><p class="notice">Buscá primero la iglesia y luego el nombre. Al marcar presente se asignará un número de llegada consecutivo.</p><div class="grid"><label class="field">Iglesia<select id="arrivalChurch"><option value="">Seleccioná iglesia</option></select></label><label class="field">Buscar participante<input id="arrivalSearch" placeholder="Nombre del participante"></label></div><div id="arrivalMatches"></div></div>
+<div class="card"><h3>Orden general de llegada</h3><button id="printArrivals" class="secondary tiny noPrint">Imprimir / PDF</button><div id="arrivalList"></div></div></div>
+
+<div id="tab-organization" class="tab hidden"><div class="card"><h3>Organización del campamento</h3><p id="teamLockNotice" class="notice"></p><div class="grid"><label class="field">Nombre del equipo<input id="teamName" placeholder="Ej. Águilas"></label><label class="field">Color<input id="teamColor" type="color" value="#65d6c4"></label></div><button id="addTeam">Crear equipo</button><div id="teamList"></div></div>
+<div class="card"><h3>Asignación de equipo</h3><p class="notice">Podés asignar o cambiar equipos a cualquier participante inscrito. La iglesia se conserva en su ficha.</p><label class="field">Participante inscrito<select id="assignParticipant"><option value="">Seleccioná participante</option></select></label><label class="field">Equipo<select id="assignTeam"><option value="">Seleccioná equipo</option></select></label><button id="assignButton">Asignar / cambiar equipo</button></div></div>
+
+<div id="tab-teams" class="tab hidden"><div class="card"><h3>Equipos activos y archivados</h3><div id="teamManagementList"></div></div></div>
+
+<div id="tab-payments" class="tab hidden"><div class="card"><h3>Resumen de pagos</h3><p class="notice">Métodos registrados en las inscripciones. Este resumen no confirma que el pago haya sido recibido.</p><div class="stats"><div class="stat"><strong id="payTransfer">0</strong>Transferencia</div><div class="stat"><strong id="payDeposit">0</strong>Depósito</div><div class="stat"><strong id="payCash">0</strong>Efectivo</div><div class="stat"><strong id="payUnset">0</strong>Sin especificar</div></div><div id="paymentList"></div></div></div>
+
+<div id="tab-lists" class="tab hidden"><div class="card"><h3>Listas para imprimir o guardar como PDF</h3><div class="grid"><label class="field">Vista<select id="listMode"><option value="all">Todos los participantes</option><option value="team">Por equipo</option><option value="teamAge">Equipo y grupo de edad</option><option value="teamGender">Equipo y género</option><option value="age">Grupos de edad globales</option><option value="attendance">Asistencia</option></select></label><label class="field">Equipo<select id="listTeam"><option value="">Todos</option></select></label></div><button id="buildList">Generar lista</button> <button id="printList" class="secondary">Imprimir / Guardar PDF</button><div id="printableList"></div></div></div>
+
+<div id="tab-settings" class="tab hidden"><div class="card"><h3>Activación de equipos</h3><p class="notice">La administradora activa o desactiva los equipos manualmente. El cambio se sincroniza en los tres dispositivos.</p><div class="row"><button id="toggleActivation" class="secondary">Activar manualmente</button></div><p id="activationStatus" class="notice"></p></div><div class="card"><h3>Seguridad y datos</h3><p class="notice">Las operaciones administrativas se validan también en las reglas de Firebase. No compartás tu contraseña de administradora.</p></div></div>
+</main></div>
 </section>
-</main>
+<div id="toast" class="hidden" role="status"></div>
+</div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {
- getAuth,signInAnonymously,signInWithEmailAndPassword,
- onAuthStateChanged,signOut
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import {
- getFirestore,collection,doc,setDoc,getDocs,
- query,where,writeBatch,serverTimestamp,addDoc
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-
-const firebaseConfig = {
- apiKey: "AIzaSyCuNNgYc9ZEp4_600n6mh8w7hI2eniRmw0",
- authDomain: "integro-checkin.firebaseapp.com",
- projectId: "integro-checkin",
- storageBucket: "integro-checkin.firebasestorage.app",
- messagingSenderId: "341753195388",
- appId: "1:341753195388:web:794e2038cab1a9c5eb12f9"
-};
-
+import {getAuth,signInAnonymously,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,getDocs,getDoc,writeBatch,serverTimestamp,addDoc,onSnapshot,updateDoc,deleteDoc,runTransaction,orderBy} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyCuNNGcy9ZEp4_600n6mh8w7hI2eniRmw0",authDomain:"integro-checkin.firebaseapp.com",projectId:"integro-checkin",storageBucket:"integro-checkin.firebasestorage.app",messagingSenderId:"341753195388",appId:"1:341753195388:web:794e2038cab1a9c5eb12f9"};
 const ADMIN_UID="QrExFOh0dHP8Dndyn0Q5C0s1Olh2";
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
-const $=id=>document.getElementById(id);
-
-let currentUser=null;
-let isAdmin=false;
-
-function groupAge(age){
- if(age<=15)return "Grupo 1";
- if(age<=18)return "Grupo 2";
- return "Grupo 3";
-}
-
-async function loadChurches(){
- const snap=await getDocs(collection(db,"churches"));
- for(const id of ["church","rosterChurch"]){
-  const select=$(id);
-  select.innerHTML='<option value="">Seleccioná una iglesia</option>';
-  snap.forEach(d=>{
-   const option=document.createElement("option");
-   option.value=d.id;
-   option.textContent=d.data().name;
-   select.appendChild(option);
-  });
- }
-}
-
-onAuthStateChanged(auth,async user=>{
- currentUser=user;
- if(!user){
-  signInAnonymously(auth).catch(console.error);
-  return;
- }
- isAdmin=user.uid===ADMIN_UID;
- $("adminPanel").classList.toggle("hidden",!isAdmin);
- $("adminLogin").classList.toggle("hidden",isAdmin);
- try{
-  await loadChurches();
-  if(isAdmin)await loadParticipants();
- }catch(e){
-  console.error(e);
- }
-});
-
-$("registerForm").addEventListener("submit",async e=>{
- e.preventDefault();
- if(!currentUser||isAdmin)return;
-
- const name=$("name").value.trim();
- const age=Number($("age").value);
- const churchId=$("church").value;
- const gender=$("gender").value;
- const role=$("role").value;
-
- if(!name||!churchId||!gender||!role||age<1||age>120){
-  $("message").textContent="Revisá los datos.";
-  return;
- }
-
- try{
-  const churchName=$("church").selectedOptions[0].textContent;
-  const participantRef=doc(collection(db,"participants"));
-  const publicRef=doc(db,"publicNames",participantRef.id);
-  const batch=writeBatch(db);
-
-  batch.set(participantRef,{
-   name,
-   identity:$("identity").value.trim(),
-   phone:$("phone").value.trim(),
-   age,
-   ageGroup:groupAge(age),
-   gender,
-   role,
-   churchId,
-   churchName,
-   createdAt:serverTimestamp()
-  });
-
-  batch.set(publicRef,{
-   name,
-   churchId
-  });
-
-  await batch.commit();
-  $("message").textContent="¡Inscripción realizada correctamente!";
-  $("registerForm").reset();
- }catch(error){
-  console.error(error);
-  $("message").textContent="No se pudo registrar. Revisaremos los permisos.";
- }
-});
-
-$("showRoster").addEventListener("click",async()=>{
- const churchId=$("rosterChurch").value;
- $("roster").innerHTML="";
- if(!churchId)return;
-
- try{
-  const q=query(collection(db,"publicNames"),where("churchId","==",churchId));
-  const snap=await getDocs(q);
-  if(snap.empty){
-   $("roster").textContent="Todavía no hay participantes.";
-   return;
-  }
-  snap.forEach(d=>{
-   const item=document.createElement("div");
-   item.className="person";
-   item.textContent=d.data().name;
-   $("roster").appendChild(item);
-  });
- }catch(error){
-  $("roster").textContent="No se pudo cargar la lista.";
- }
-});
-
-$("loginButton").addEventListener("click",async()=>{
- try{
-  await signInWithEmailAndPassword(auth,$("adminEmail").value,$("adminPassword").value);
-  $("loginMessage").textContent="Sesión iniciada.";
- }catch(error){
-  $("loginMessage").textContent="No se pudo iniciar sesión.";
- }
-});
-
-$("logoutButton").addEventListener("click",async()=>{
- await signOut(auth);
-});
-
-$("addChurch").addEventListener("click",async()=>{
- if(!isAdmin)return;
- const name=$("newChurch").value.trim();
- if(!name)return;
- try{
-  await addDoc(collection(db,"churches"),{name});
-  $("newChurch").value="";
-  await loadChurches();
- }catch(error){
-  alert("No se pudo agregar la iglesia.");
- }
-});
-
-async function loadParticipants(){
- if(!isAdmin)return;
- const snap=await getDocs(collection(db,"participants"));
- $("total").textContent="Total de participantes: "+snap.size;
- $("participants").innerHTML="";
- snap.forEach(d=>{
-  const p=d.data();
-  const item=document.createElement("div");
-  item.className="person";
-  item.textContent=p.name+" · "+p.churchName+" · "+p.age+" años · "+p.gender+" · "+p.role;
-  $("participants").appendChild(item);
- });
-}
-</script>
-</body>
-</html>
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let user=null,isAdmin=false,churches=[],participants=[],teams=[],settings={activated:false},unsubs=[];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ageGroup=a=>a<=15?"Grupo 1":a<=18?"Grupo 2":"Grupo 3";
+const insCode=n=>n?`INS-${String(n).padStart(6,"0")}`:"";
+function toast(msg,error=false){$("toast").textContent=msg;$("toast").className=error?"toast error":"toast";setTimeout(()=>$("toast").classList.add("hidden"),4000)}
+function stopListeners(){unsubs.forEach(f=>f());unsubs=[]}
+async function updateParticipantsInChunks(list,fields){for(let i=0;i<list.length;i+=450){const batch=writeBatch(db);list.slice(i,i+450).forEach(p=>batch.update(doc(db,"participants",p.id),fields));await batch.commit()}}
+function fillSelect(id,items,first){const s=$(id),old=s.value;s.innerHTML=`<option value="">${first}</option>`;items.forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name;s.append(o)});if(items.some(x=>x.id===old))s.value=old}
+function renderChurches(){const active=churches.filter(c=>!c.archived);["church","filterChurch","arrivalChurch"].forEach(id=>fillSelect(id,active,id==="filterChurch"?"Todas":"Seleccioná una iglesia"));$("churchList").innerHTML=active.map(c=>`<div class="person"><span><b>${esc(c.name)}</b></span><div class="actions"><button class="secondary tiny" data-edit-church="${c.id}">Editar</button><button class="danger tiny" data-archive-church="${c.id}">Archivar</button></div></div>`).join("")||'<p class="empty">No hay iglesias.</p>';$("archivedChurchList").innerHTML=churches.filter(c=>c.archived).map(c=>`<div class="person"><span>${esc(c.name)}</span><div class="actions"><button class="secondary tiny" data-restore-church="${c.id}">Restaurar</button><button class="danger tiny" data-delete-church="${c.id}">Eliminar definitivamente</button></div></div>`).join("")||'<p class="empty">No hay iglesias archivadas.</p>';renderParticipants()}
+function renderParticipants(){const active=participants.filter(p=>!p.archived);$("statTotal").textContent=active.length;$("statPresent").textContent=active.filter(p=>p.attendance==="Presente").length;$("statMissing").textContent=active.filter(p=>p.attendance!=="Presente").length;$("statTeams").textContent=teams.length;$("homeSummary").textContent=`${active.filter(p=>p.attendance==="Presente").length} presentes de ${active.length} inscritos.`;
+const term=$("searchParticipant").value.toLowerCase(),ch=$("filterChurch").value,ag=$("filterAge").value,ge=$("filterGender").value,ro=$("filterRole").value,pm=$("filterPayment").value;
+const shown=active.filter(p=>(!term||p.name.toLowerCase().includes(term))&&(!ch||p.churchId===ch)&&(!ag||p.ageGroup===ag)&&(!ge||p.gender===ge)&&(!ro||p.role===ro)&&(!pm||(pm==="__unset"?!p.paymentMethod:p.paymentMethod===pm)));
+$("participantList").innerHTML=shown.map(p=>`<div class="person"><div><b>${esc(p.name)}</b><div class="notice">${esc(p.churchName)} · ${esc(insCode(p.registrationNumber))} · ${p.age} años · ${esc(p.gender)} · ${esc(p.role)} · ${esc(p.paymentMethod||"Sin especificar")}</div><span class="pill">${p.attendance||"Pendiente de llegada"}${p.arrivalNumber?` · LLE-${String(p.arrivalNumber).padStart(6,"0")}`:""}${p.teamName?` · ${esc(p.teamName)}`:""}</span></div><div class="actions"><button class="secondary tiny" data-edit="${p.id}">Editar</button><button class="secondary tiny" data-archive="${p.id}">Archivar</button><button class="danger tiny" data-delete="${p.id}">Eliminar</button></div></div>`).join("")||'<p class="empty">No hay resultados.</p>';
+$("archivedParticipantList").innerHTML=participants.filter(p=>p.archived).map(p=>`<div class="person"><span>${esc(p.name)} · ${esc(p.churchName)}</span><button class="secondary tiny" data-restore-participant="${p.id}">Restaurar</button></div>`).join("")||'<p class="empty">No hay participantes archivados.</p>';renderArrival();renderAssignment();renderTeamList()}
+function renderArrival(){const church=$("arrivalChurch").value,term=$("arrivalSearch").value.toLowerCase();const matches=participants.filter(p=>!p.archived&&p.churchId===church&&p.name.toLowerCase().includes(term));$("arrivalMatches").innerHTML=church?matches.map(p=>`<div class="person"><div><b>${esc(p.name)}</b><div class="notice">${p.age} años · ${esc(p.role)} · ${p.attendance||"Pendiente"}</div></div>${p.attendance==="Presente"?`<span class="pill">LLE-${String(p.arrivalNumber).padStart(6,"0")}</span>`:`<button class="tiny" data-arrive="${p.id}">Marcar presente</button>`}</div>`).join("")||'<p class="empty">No se encontraron participantes.</p>':'<p class="empty">Seleccioná una iglesia para comenzar.</p>';
+const arrived=participants.filter(p=>!p.archived&&p.attendance==="Presente").sort((a,b)=>(a.arrivalNumber||999999)-(b.arrivalNumber||999999));$("arrivalList").innerHTML=arrived.map(p=>`<div class="person"><div><b>LLE-${String(p.arrivalNumber).padStart(6,"0")} · ${esc(p.name)}</b><div class="notice">${esc(p.churchName)}${p.teamName?" · "+esc(p.teamName):""}</div></div><button class="secondary tiny noPrint" data-undo-arrival="${p.id}">Corregir llegada</button></div>`).join("")||'<p class="empty">Aún no hay llegadas registradas.</p>'}
+function renderTeamList(){const activeTeams=teams.filter(t=>!t.archived);$("teamList").innerHTML=activeTeams.map(t=>`<div class="person"><span><i class="colorDot" style="background:${esc(t.color)}"></i><b>${esc(t.name)}</b> · ${participants.filter(p=>p.teamId===t.id&&!p.archived).length} participantes</span></div>`).join("")||'<p class="empty">Todavía no hay equipos.</p>';$("teamManagementList").innerHTML=teams.map(t=>`<div class="person"><span><i class="colorDot" style="background:${esc(t.color||"#888")}"></i><b>${esc(t.name)}</b> · ${t.archived?"Archivado":"Activo"} · ${participants.filter(p=>p.teamId===t.id&&!p.archived).length} participantes</span><div class="actions">${t.archived?`<button class="secondary tiny" data-restore-team="${t.id}">Restaurar</button><button class="danger tiny" data-delete-team="${t.id}">Eliminar definitivamente</button>`:`<button class="secondary tiny" data-edit-team="${t.id}">Editar</button><button class="danger tiny" data-team-archive="${t.id}">Archivar</button>`}</div></div>`).join("")||'<p class="empty">Todavía no hay equipos.</p>';fillSelect("assignTeam",activeTeams,"Seleccioná equipo");fillSelect("listTeam",activeTeams,"Todos los equipos");renderPayments()}
+function renderPayments(){const active=participants.filter(p=>!p.archived);const count=m=>active.filter(p=>(p.paymentMethod||"")===m).length;$("payTransfer").textContent=count("Transferencia");$("payDeposit").textContent=count("Depósito");$("payCash").textContent=count("Efectivo");$("payUnset").textContent=count("");$("paymentList").innerHTML=active.map(p=>`<div class="person"><span><b>${esc(p.name)}</b><span class="notice"> · ${esc(p.churchName)}</span></span><span class="pill">${esc(p.paymentMethod||"Sin especificar")}</span></div>`).join("")||'<p class="empty">No hay inscripciones.</p>'}
+function renderAssignment(){const list=participants.filter(p=>!p.archived);$("assignParticipant").innerHTML='<option value="">Seleccioná participante</option>'+list.map(p=>`<option value="${p.id}">${esc(p.name)} · ${esc(p.churchName)}</option>`).join("")}
+function subscribeData(){stopListeners();unsubs.push(onSnapshot(collection(db,"churches"),s=>{churches=s.docs.map(d=>({id:d.id,...d.data()}));renderChurches()},e=>toast("Error al cargar iglesias: "+e.message,true)));
+unsubs.push(onSnapshot(collection(db,"participants"),s=>{participants=s.docs.map(d=>({id:d.id,...d.data()}));renderParticipants()},e=>toast("Error al cargar participantes: "+e.message,true)));
+unsubs.push(onSnapshot(collection(db,"teams"),s=>{teams=s.docs.map(d=>({id:d.id,...d.data()}));renderParticipants()},e=>toast("Error al cargar equipos: "+e.message,true)));
+unsubs.push(onSnapshot(doc(db,"settings","camp"),s=>{settings=s.exists()?s.data():{activated:false};updateActivationUI()},()=>{}))}
+function campDateReached(){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Tegucigalpa",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const v=Object.fromEntries(parts.map(p=>[p.type,p.value]));return `${v.year}-${v.month}-${v.day}` >= "2027-01-22"}
+function updateActivationUI(){const dateReady=campDateReached(),active=dateReady&&!!settings.activated;const msg=dateReady?"La asignación de equipos solo funciona cuando la administradora la activa manualmente.":"La asignación de equipos está bloqueada hasta el 22 de enero de 2027.";$("teamLockNotice").textContent=active?"La organización de equipos está ACTIVADA.":msg;["addTeam","assignButton","teamName","teamColor","assignParticipant","assignTeam"].forEach(id=>$(id).disabled=!active);$("activationStatus").textContent=active?"Equipos activados manualmente.":dateReady?"Fecha habilitada; falta la activación manual de la administradora.":"Bloqueado hasta el 22 de enero de 2027.";$("toggleActivation").disabled=!dateReady;$("toggleActivation").textContent=active?"Desactivar equipos":"Activar manualmente el 22 de enero"}
+function tab(name){document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));$("tab-"+name).classList.remove("hidden");document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));$("sidebar").classList.remove("open");$("menuToggle").setAttribute("aria-expanded","false")}
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)tab(b.dataset.tab)});$("menuToggle").onclick=()=>{const open=$("sidebar").classList.toggle("open");$("menuToggle").setAttribute("aria-expanded",String(open))};
+$("registerForm").addEventListener("submit",async e=>{e.preventDefault();if(!user||isAdmin)return;const btn=$("registerBtn");btn.disabled=true;$("message").textContent="Guardando inscripción…";try{const name=$("name").value.trim().replace(/\s+/g," "),age=Number($("age").value),churchId=$("church").value,gender=$("gender").value,role=$("role").value;if(name.length<2||age<1||age>120||!Number.isInteger(age)||!churchId||!gender||!role)throw Error("Revisá los campos obligatorios.");const church=churches.find(c=>c.id===churchId&&!c.archived);if(!church)throw Error("Seleccioná una iglesia válida.");const participantRef=doc(collection(db,"participants")),counterRef=doc(db,"counters","registration");let registrationNumber=0;await runTransaction(db,async tx=>{const counterSnap=await tx.get(counterRef);const next=(counterSnap.exists()?Number(counterSnap.data().lastNumber)||0:0)+1;registrationNumber=next;tx.set(participantRef,{name,identity:$("identity").value.trim(),phone:$("phone").value.trim(),age,ageGroup:ageGroup(age),gender,role,churchId,churchName:church.name,registrationNumber:next,attendance:"Pendiente de llegada",archived:false,createdAt:serverTimestamp()});tx.set(counterRef,{lastNumber:next,lastParticipantId:participantRef.id});});$("registerForm").reset();$("message").textContent=`¡Inscripción guardada! Tu número de inscripción es ${insCode(registrationNumber)}.`; }catch(err){console.error(err);$("message").textContent=err.message||"No se pudo registrar. Intentá nuevamente.";}finally{btn.disabled=false}});
+$("loginButton").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("adminEmail").value,$("adminPassword").value)}catch(e){$("loginMessage").textContent="No se pudo iniciar sesión. Revisá el correo y la contraseña."}};
+$("logoutButton").onclick=()=>signOut(auth);
+$("addChurch").onclick=async()=>{const name=$("newChurch").value.trim();if(!name)return;try{await addDoc(collection(db,"churches"),{name,archived:false,createdAt:serverTimestamp()});$("newChurch").value="";toast("Iglesia agregada.")}catch(e){toast("No se pudo agregar la iglesia.",true)}};
+async function churchAction(e){const b=e.target.closest("button");if(!b)return;const id=b.dataset.archiveChurch||b.dataset.restoreChurch||b.dataset.editChurch||b.dataset.deleteChurch;if(!id)return;const c=churches.find(x=>x.id===id);if(!c)return;try{if(b.dataset.editChurch){const name=prompt("Nombre de la iglesia:",c.name);if(name===null)return;if(name.trim().length<2)throw Error("El nombre es demasiado corto.");await updateDoc(doc(db,"churches",id),{name:name.trim()});await updateParticipantsInChunks(participants.filter(p=>p.churchId===id),{churchName:name.trim()});toast("Iglesia actualizada.")}else if(b.dataset.archiveChurch){if(participants.some(p=>p.churchId===id&&!p.archived)){toast("No se puede archivar: primero reasigná o archivá sus participantes.",true);return}if(confirm("¿Archivar esta iglesia? Se conservará su historial."))await updateDoc(doc(db,"churches",id),{archived:true})}else if(b.dataset.restoreChurch){await updateDoc(doc(db,"churches",id),{archived:false});toast("Iglesia restaurada.")}else if(b.dataset.deleteChurch){if(participants.some(p=>p.churchId===id))throw Error("No se puede eliminar: hay participantes activos o archivados vinculados a esta iglesia.");if(confirm("¿Eliminar definitivamente esta iglesia? Esta acción no se puede deshacer.")){await deleteDoc(doc(db,"churches",id));toast("Iglesia eliminada definitivamente.")}}}catch(err){toast(err.message||"No se pudo actualizar la iglesia.",true)}}
+$("churchList").onclick=churchAction;$("archivedChurchList").onclick=churchAction;
+$("participantList").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const p=participants.find(x=>x.id===b.dataset.edit||x.id===b.dataset.archive||x.id===b.dataset.delete||x.id===b.dataset.restoreParticipant);if(!p)return;try{if(b.dataset.restoreParticipant){if(!churches.some(c=>c.id===p.churchId&&!c.archived))throw Error("Restaurá primero la iglesia asociada.");await updateDoc(doc(db,"participants",p.id),{archived:false});toast("Participante restaurado.")}else if(b.dataset.edit){const name=prompt("Nombre completo:",p.name);if(name===null)return;const identity=prompt("Número de identidad (opcional):",p.identity||"");if(identity===null)return;const phone=prompt("Teléfono (opcional):",p.phone||"");if(phone===null)return;if(identity.length>40||phone.length>30)throw Error("La identidad o el teléfono supera el máximo permitido.");const age=Number(prompt("Edad:",p.age));if(!Number.isInteger(age)||age<1||age>120)throw Error("Edad inválida.");const gender=prompt("Género (Hombre/Mujer):",p.gender);if(!["Hombre","Mujer"].includes(gender))throw Error("Género inválido.");const role=prompt("Tipo de participante (Campista, Líder de equipo, Pastor(a), Staff):",p.role);if(!["Campista","Líder de equipo","Pastor(a)","Staff"].includes(role))throw Error("Tipo de participante inválido.");const payment=prompt("Método de pago (Transferencia, Depósito, Efectivo o vacío):",p.paymentMethod||"");if(!["","Transferencia","Depósito","Efectivo"].includes(payment))throw Error("Método de pago inválido.");if(name.trim().length<2)throw Error("Nombre inválido.");await updateDoc(doc(db,"participants",p.id),{name:name.trim(),identity:identity.trim(),phone:phone.trim(),age,ageGroup:ageGroup(age),gender,role,paymentMethod:payment||""});toast("Participante actualizado.")}else if(b.dataset.archive){if(confirm("¿Archivar este participante? Dejará de aparecer en las listas activas.")){await updateDoc(doc(db,"participants",p.id),{archived:true});toast("Participante archivado.")}}else if(b.dataset.delete){if(confirm("¿Eliminar permanentemente este participante? Esta acción no se puede deshacer.")){await deleteDoc(doc(db,"participants",p.id));toast("Participante eliminado.")}}}catch(err){toast(err.message||"No se pudo completar la acción.",true)}};
+$("archivedParticipantList").onclick=$("participantList").onclick;
+$("arrivalChurch").onchange=renderArrival;$("arrivalSearch").oninput=renderArrival;
+$("arrivalMatches").onclick=async e=>{const b=e.target.closest("[data-arrive]");if(!b)return;b.disabled=true;try{const participantId=b.dataset.arrive;await runTransaction(db,async tx=>{const pref=doc(db,"participants",participantId),counter=doc(db,"counters","arrival");const [ps,cs]=await Promise.all([tx.get(pref),tx.get(counter)]);if(!ps.exists())throw Error("Participante no encontrado.");if(ps.data().attendance==="Presente")throw Error("Ya está marcado como presente.");const next=(cs.exists()?Number(cs.data().lastNumber)||0:0)+1;const arrivalCode=`LLE-${String(next).padStart(6,"0")}`;tx.set(counter,{lastNumber:next},{merge:true});tx.update(pref,{attendance:"Presente",arrivalNumber:next,arrivalCode,arrivalAt:serverTimestamp()})});toast("Llegada registrada correctamente.")}catch(err){toast(err.message||"No se pudo registrar la llegada.",true)}};
+$("arrivalList").onclick=async e=>{const b=e.target.closest("[data-undo-arrival]");if(!b)return;const p=participants.find(x=>x.id===b.dataset.undoArrival);if(!p)return;if(!confirm(`¿Corregir la llegada de ${p.name}? Volverá a quedar pendiente. El número LLE-${String(p.arrivalNumber).padStart(6,"0")} no se reutilizará.`))return;b.disabled=true;try{await updateDoc(doc(db,"participants",p.id),{attendance:"Pendiente de llegada",arrivalNumber:null,arrivalCode:null,arrivalAt:null});toast("Llegada corregida. El número anterior quedó reservado.")}catch(err){toast(err.message||"No se pudo corregir la llegada.",true)}finally{b.disabled=false}};
+$("addTeam").onclick=async()=>{if(!campDateReached()||!settings.activated)return;const name=$("teamName").value.trim();if(!name)return;try{await addDoc(collection(db,"teams"),{name,color:$("teamColor").value,archived:false,createdAt:serverTimestamp()});$("teamName").value="";toast("Equipo creado.")}catch(e){toast("No se pudo crear el equipo.",true)}};
+$("teamManagementList").onclick=async e=>{if(!campDateReached()||!settings.activated){toast("La gestión de equipos estará disponible el 22 de enero de 2027, después de activarla.",true);return;}const b=e.target.closest("button");if(!b)return;const id=b.dataset.teamArchive||b.dataset.restoreTeam||b.dataset.editTeam||b.dataset.deleteTeam;if(!id)return;const t=teams.find(x=>x.id===id);if(!t)return;try{if(b.dataset.editTeam){const name=prompt("Nombre del equipo:",t.name);if(name===null)return;const color=prompt("Color hexadecimal (ej. #65d6c4):",t.color||"#65d6c4");if(color===null)return;if(!/^#[0-9a-fA-F]{6}$/.test(color))throw Error("Color inválido.");await updateDoc(doc(db,"teams",id),{name:name.trim(),color});await updateParticipantsInChunks(participants.filter(p=>p.teamId===id),{teamName:name.trim(),teamColor:color});toast("Equipo actualizado.")}else if(b.dataset.teamArchive){if(participants.some(p=>p.teamId===id&&!p.archived)){toast("Reasigná a sus participantes antes de archivar este equipo.",true);return}if(confirm("¿Archivar este equipo? Se conservará su historial."))await updateDoc(doc(db,"teams",id),{archived:true})}else if(b.dataset.restoreTeam){await updateDoc(doc(db,"teams",id),{archived:false});toast("Equipo restaurado.")}else if(b.dataset.deleteTeam){if(participants.some(p=>p.teamId===id))throw Error("No se puede eliminar: hay participantes activos o archivados asignados a este equipo.");if(confirm("¿Eliminar definitivamente este equipo? Esta acción no se puede deshacer.")){await deleteDoc(doc(db,"teams",id));toast("Equipo eliminado definitivamente.")}}}catch(err){toast(err.message||"No se pudo actualizar el equipo.",true)}};
+$("assignButton").onclick=async()=>{if(!campDateReached()||!settings.activated){toast("La asignación de equipos estará disponible el 22 de enero de 2027, después de activarla.",true);return;}const pid=$("assignParticipant").value,tid=$("assignTeam").value;if(!pid||!tid)return toast("Seleccioná participante y equipo.",true);const t=teams.find(x=>x.id===tid);try{await updateDoc(doc(db,"participants",pid),{teamId:tid,teamName:t.name,teamColor:t.color});toast("Equipo asignado.")}catch(e){toast("No se pudo asignar el equipo.",true)}};
+["searchParticipant","filterChurch","filterAge","filterGender","filterRole","filterPayment"].forEach(id=>$(id).addEventListener(id==="searchParticipant"?"input":"change",renderParticipants));
+$("toggleActivation").onclick=async()=>{if(!campDateReached())return toast("La activación estará disponible a partir del 22 de enero de 2027.",true);try{await setDoc(doc(db,"settings","camp"),{...settings,activated:!settings.activated},{merge:true});toast(settings.activated?"Organización bloqueada.":"Organización activada.")}catch(e){toast("No se pudo cambiar la activación.",true)}};
+$("printParticipants").onclick=()=>window.print();$("printArrivals").onclick=()=>window.print();
+$("buildList").onclick=()=>{const mode=$("listMode").value,tid=$("listTeam").value;let list=participants.filter(p=>!p.archived);if(tid)list=list.filter(p=>p.teamId===tid);list.sort((a,b)=>(a.teamName||"").localeCompare(b.teamName||"")||(a.ageGroup||"").localeCompare(b.ageGroup||"")||a.name.localeCompare(b.name));let groups={};for(const p of list){let k=mode==="team"?p.teamName||"Sin equipo":mode==="teamAge"?(p.teamName||"Sin equipo")+" · "+p.ageGroup:mode==="teamGender"?(p.teamName||"Sin equipo")+" · "+p.gender:mode==="age"?p.ageGroup:mode==="attendance"?(p.attendance||"Pendiente"):"Todos";(groups[k]??=[]).push(p)}$("printableList").innerHTML=Object.entries(groups).map(([k,arr])=>`<h3>${esc(k)}</h3>${arr.map(p=>`<div class="person">${esc(p.name)} · ${esc(p.churchName)} · ${esc(insCode(p.registrationNumber))} · ${p.age} años · ${esc(p.gender)}${p.arrivalNumber?" · LLE-"+String(p.arrivalNumber).padStart(6,"0"):""}</div>`).join("")}`).join("")};
+$("printList").onclick=()=>window.print();
+onAuthStateChanged(auth,async u=>{user=u;if(!u){$("connection").textContent="Conectando";signInAnonymously(auth).catch(e=>console.error(e));return}isAdmin=u.uid===ADMIN_UID;if(!isAdmin&&!u.isAnonymous){$("loginMessage").textContent="Esta cuenta no tiene permisos de administración.";await signOut(auth);return}$("connection").textContent="Conectado";$("adminPanel").classList.toggle("hidden",!isAdmin);$("adminLogin").classList.toggle("hidden",isAdmin);if(isAdmin){$("publicArea").classList.add("hidden");subscribeData()}else{$("publicArea").classList.remove("hidden");stopListeners();try{const s=await getDocs(collection(db,"churches"));churches=s.docs.map(d=>({id:d.id,...d.data()}));renderChurches()}catch(e){$("message").textContent="No se pudieron cargar las iglesias."}}});
+</script></body></html>
